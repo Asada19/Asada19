@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ololoPlanet: пиксельный коворкинг</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="world" aria-label="Пиксельная карта коворкинга"></canvas>
+
+<header>
+  <div id="place"><b id="floorName"></b><span id="status" role="status">Подключаемся…</span></div>
+  <button id="edit" type="button">Аватар</button>
+</header>
+
+<section id="away" class="card" hidden>
+  <h2>Ты сейчас не в Planet</h2>
+  <p id="awayText"></p>
+  <button id="geo" type="button">Проверить по геолокации</button>
+</section>
+
+<nav id="floors" hidden aria-label="Этажи"></nav>
+
+<footer id="bar" hidden>
+  <div id="emotes"></div>
+  <form id="chat"><input id="text" maxlength="200" autocomplete="off" placeholder="Сказать тем, кто рядом (Enter)" aria-label="Сообщение"><button>Сказать</button></form>
+</footer>
+
+<dialog id="setup">
+  <form id="setupForm">
+    <h1>ololoPlanet</h1>
+    <canvas id="preview" width="16" height="22" aria-hidden="true"></canvas>
+    <label>Имя <input id="name" maxlength="20" required autocomplete="nickname"></label>
+    <div id="look"></div>
+    <button>Войти</button>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
