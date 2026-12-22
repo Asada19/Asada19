@@ -1,8 +1,8 @@
-import { T, LOOK, renderFloor, sprite } from './art.js';
+import { T, PAD, LOOK, renderFloors, paint, sprite } from './art.js';
 
 const $ = id => document.getElementById(id);
 const map = await (await fetch('map.json')).json();
-const floors = map.floors.map(renderFloor);
+const floors = renderFloors(map.floors);
 const EMOTES = ['👋', '❤️', '😂', '☕️', '🔥', '👍'];
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
@@ -19,7 +19,7 @@ const save = () => { try { localStorage.setItem('planet', JSON.stringify(profile
 
 function drawPreview() {
   const g = $('preview').getContext('2d');
-  g.clearRect(0, 0, 16, 22); g.drawImage(sprite(profile.look, 'down', 0), 0, 0);
+  g.clearRect(0, 0, 16, 22); g.drawImage(sprite(profile.look, 'down', 0), -1, -1);
 }
 LOOK.forEach(([label, n], i) => {
   const row = document.createElement('div');
@@ -236,19 +236,27 @@ function tick(now) {
   }
   const img = floors[view], vw = cv.width / zoom, vh = cv.height / zoom;
   const focus = mine ? { x: mine.px * T + 8, y: mine.py * T } : { x: img.width / 2, y: img.height / 2 };
-  const clamp = (v, size, screen) => screen >= size + 60 ? (size - screen) / 2 : Math.max(-30, Math.min(size - screen + 30, v - screen / 2));
+  const clamp = (v, size, screen) => screen >= size + PAD * 2 ? (size - screen) / 2 : Math.max(-PAD, Math.min(size - screen + PAD, v - screen / 2));
   cam.x = Math.round(clamp(focus.x, img.width, vw) * zoom) / zoom;
   cam.y = Math.round(clamp(focus.y, img.height, vh) * zoom) / zoom;
   g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
   g.fillStyle = '#14151f'; g.fillRect(0, 0, cv.width, cv.height);
   const sx = x => (x - cam.x) * zoom, sy = y => (y - cam.y) * zoom;
-  g.drawImage(img, Math.round(sx(0)), Math.round(sy(0)), img.width * zoom, img.height * zoom);
+  g.setTransform(zoom, 0, 0, zoom, Math.round(-cam.x * zoom), Math.round(-cam.y * zoom));
   const here = [...players.values()].filter(p => p.floor === view).sort((a, b) => a.py - b.py);
-  for (const p of here) {
-    const frame = now - p.moved < 80 ? 1 + Math.floor(now / 130) % 2 : 0;
-    g.drawImage(sprite(p.look, p.dir, frame), Math.round(sx(p.px * T)), Math.round(sy(p.py * T - 8)), 16 * zoom, 22 * zoom);
+  const people = here.map(p => ({
+    base: p.py * T + 15,
+    draw() {
+      const frame = now - p.moved < 80 ? 1 + Math.floor(now / 130) % 2 : 0, x = Math.round(p.px * T * zoom) / zoom, y = Math.round(p.py * T * zoom) / zoom;
+      g.fillStyle = '#0004'; g.fillRect(x + 2, y + 12, 12, 3); g.fillRect(x + 4, y + 11, 8, 5);
+      g.drawImage(sprite(p.look, p.dir, frame), x - 1, y - 9);
+    },
+  }));
+  paint(g, img, people, now, { x: cam.x, y: cam.y, w: vw, h: vh });
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  for (const [x, y, text] of map.floors[view].zones) {      // подписи только рядом, чтобы не закрывать карту
+    if (mine && Math.max(Math.abs(mine.px - x - 2), Math.abs(mine.py - y)) < 9) label(text, sx(x * T) + text.length * 4 * dpr, sy(y * T + 4), { size: 11, bg: '#14151fb0' });
   }
-  for (const [x, y, text] of map.floors[view].zones) label(text, sx(x * T) + text.length * 4 * dpr, sy(y * T + 12), { size: 11, bg: '#14151f99' });
   const tops = here.map(p => label(p.name, sx(p.px * T + 8), sy(p.py * T - 8), p.id === meId ? { bg: '#e8a33d', fg: '#1b1408' } : {}) - 4 * dpr);
   here.forEach((p, i) => {   // реплики поверх всех имён
     let y = tops[i];
