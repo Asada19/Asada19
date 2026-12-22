@@ -60,8 +60,7 @@ class Player:
         if target == self.floor or self.tile() != "S":
             return False
         self.floor = target
-        self.x, self.y = MAP["stairs"]
-        self.dir = "down"
+        self.dir = "down"  # лестницы на всех этажах стоят на одних и тех же клетках
         return True
 
     def near(self, other: "Player", radius: int) -> bool:

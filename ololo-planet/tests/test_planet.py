@@ -113,7 +113,7 @@ def test_walls_and_stairs():
         p.step("left")
     assert p.tile() in MAP["walkable"]
     assert not p.change_floor(2)
-    p.x, p.y = 21, 18
+    p.x, p.y = 35, 16
     assert p.change_floor(2) and p.floor == 2
 
 
@@ -122,7 +122,9 @@ def test_map_is_rectangular_and_connected():
         rows = f["rows"]
         assert len({len(r) for r in rows}) == 1
         ok = {(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c in MAP["walkable"]}
-        todo, seen = [tuple(MAP["stairs"])], set()
+        stairs = {(x, y) for x, y in ok if rows[y][x] == "S"}
+        assert stairs == {(x, y) for y, r in enumerate(MAP["floors"][0]["rows"]) for x, c in enumerate(r) if c == "S"}
+        todo, seen = [next(iter(stairs))], set()
         while todo:
             x, y = todo.pop()
             if (x, y) in ok - seen:
